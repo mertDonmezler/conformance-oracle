@@ -1,0 +1,27 @@
+# Called by synthetic-reusable; never dispatched on its own.
+name: synthetic-reusable-called
+
+on:
+  workflow_call:
+    inputs:
+      colour:
+        description: The word the answer is built from
+        required: true
+        type: string
+    outputs:
+      answer:
+        description: The input, with two words added
+        value: ${{ jobs.compose.outputs.answer }}
+
+permissions:
+  contents: read
+
+jobs:
+  compose:
+    runs-on: ubuntu-latest
+    outputs:
+      answer: ${{ steps.compose.outputs.answer }}
+    steps:
+      - name: Compose the answer
+        id: compose
+        run: echo "answer=${{ inputs.colour }} came in" >> "$GITHUB_OUTPUT"

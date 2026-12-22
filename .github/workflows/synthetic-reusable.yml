@@ -1,9 +1,24 @@
-# Registers corpus/synthetic-reusable for workflow_dispatch. A run uses the file on
-# branch corpus/synthetic-reusable, never this one; see the bant-conformance README.
+# A reusable workflow in the same repository: one input goes in, one output
+# comes back, and a later job of the caller reads it through needs. The called
+# file is workflows/synthetic-reusable-called.yml beside this one.
 name: synthetic-reusable
-on: workflow_dispatch
+
+on: [push, workflow_dispatch]
+
+permissions:
+  contents: read
+
 jobs:
-  registered:
+  call:
+    uses: ./.github/workflows/synthetic-reusable-called.yml
+    with:
+      colour: teal
+
+  read:
     runs-on: ubuntu-latest
+    needs: call
     steps:
-      - run: echo "dispatch with --ref corpus/synthetic-reusable"
+      - name: Read the called job's output
+        run: |
+          echo "answer=${{ needs.call.outputs.answer }}"
+          test "${{ needs.call.outputs.answer }}" = "teal came in"
